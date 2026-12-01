@@ -234,6 +234,44 @@ internal static class LoadSpeedup
         }
     }
 
+    // ---- 7. Tree building ---------------------------------------------------------------------
+
+    /// <summary>
+    /// Procedural trees are grown and meshed by ProceduralTreeLoadBalancer, at most
+    /// MaxActiveMeshGenerations (2) trees at a time, each advancing one stage per frame within
+    /// ProceduralTree.WorkTimePerFrame. With fewer loading frames, this pipeline becomes the
+    /// bottleneck of the BuildingTrees phase. While loading, more trees build at once with a larger
+    /// total budget. Afterwards concurrency is restored and the gameplay per-tree budget recomputed
+    /// (the game computes it at the end of loading while concurrency is still raised).
+    /// </summary>
+    private static bool _treesBoosted;
+    private static int _savedTreeConcurrency;
+
+    private static void UpdateTrees()
+    {
+        if (!Plugin.BoostTreeBuildingWhileLoading.Value) return;
+        if (Loading)
+        {
+            if (!_treesBoosted)
+            {
+                _treesBoosted = true;
+                _savedTreeConcurrency = Muse.Oasis.ProceduralPlants.ProceduralTreeLoadBalancer.MaxActiveMeshGenerations;
+                Plugin.Log.LogInfo($"Loading: tree building boosted to {Plugin.TreeConcurrency.Value} at once (was {_savedTreeConcurrency})");
+            }
+            int n = Mathf.Max(1, Plugin.TreeConcurrency.Value);
+            Muse.Oasis.ProceduralPlants.ProceduralTreeLoadBalancer.MaxActiveMeshGenerations = n;
+            Muse.Oasis.ProceduralPlants.ProceduralTree.WorkTimePerFrame = Plugin.TreeWorkSeconds.Value / n;
+        }
+        else if (_treesBoosted)
+        {
+            _treesBoosted = false;
+            int n = _savedTreeConcurrency > 0 ? _savedTreeConcurrency : 2;
+            Muse.Oasis.ProceduralPlants.ProceduralTreeLoadBalancer.MaxActiveMeshGenerations = n;
+            Muse.Oasis.ProceduralPlants.ProceduralTree.WorkTimePerFrame = FrameBudget.TreeWorkTime / n;
+            Plugin.Log.LogInfo($"Loading done: tree building restored ({n} at once, {FrameBudget.TreeWorkTime * 1000f:F1} ms/frame)");
+        }
+    }
+
     // ---- 3. Frame cap and skipped rendering (polled every frame from Plugin.Update) ----------
 
     private static bool _uncapped;
@@ -252,6 +290,7 @@ internal static class LoadSpeedup
         }
         UpdateFrameCap();
         UpdateRendering();
+        UpdateTrees();
     }
 
     /// <summary>

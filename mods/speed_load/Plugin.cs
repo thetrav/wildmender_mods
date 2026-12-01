@@ -20,12 +20,15 @@ public class Plugin : BaseUnityPlugin
     internal static ConfigEntry<bool> CachePrefabsWhileLoading = null!;
     internal static ConfigEntry<bool> SkipEarlyBiomeBlend = null!;
     internal static ConfigEntry<bool> BatchChunksPerFrame = null!;
+    internal static ConfigEntry<bool> BoostTreeBuildingWhileLoading = null!;
+    internal static ConfigEntry<int> TreeConcurrency = null!;
+    internal static ConfigEntry<float> TreeWorkSeconds = null!;
     private Harmony _harmony = null!;
 
     private void Awake()
     {
         Log = Logger;
-        ProfileLoading = Config.Bind("Profiling", "ProfileLoading", true,
+        ProfileLoading = Config.Bind("Profiling", "ProfileLoading", false,
             "Log a timing breakdown of each world load (phases, frames, and CPU time per loading step). Needs a restart to change.");
         Enabled = Config.Bind("Speedup", "Enabled", true,
             "Master switch for the loading speed-ups (set false to measure the game's original loading).");
@@ -46,6 +49,12 @@ public class Plugin : BaseUnityPlugin
             "Skip the first of two identical biome-blending passes during loading (host only); the terrain texturing pass still blends every cell.");
         BatchChunksPerFrame = Config.Bind("Speedup", "BatchChunksPerFrame", true,
             "In the soil/navmesh and terrain texturing phases, process as many chunks per frame as fit in WorkBudgetSeconds instead of one (host only).");
+        BoostTreeBuildingWhileLoading = Config.Bind("Speedup", "BoostTreeBuildingWhileLoading", true,
+            "Build more procedural trees at once, with a larger per-frame budget, while loading. Restored afterwards.");
+        TreeConcurrency = Config.Bind("Speedup", "TreeConcurrency", 6,
+            "Trees built at once while loading (game default 2).");
+        TreeWorkSeconds = Config.Bind("Speedup", "TreeWorkSeconds", 0.1f,
+            "Total seconds of tree-building work per frame while loading (game uses 0.01-0.03).");
         _harmony = new Harmony(MyPluginInfo.PLUGIN_GUID);
         // Apply each patch class on its own so one failure (e.g. after a game update) doesn't stop the rest.
         foreach (var type in AccessTools.GetTypesFromAssembly(typeof(Plugin).Assembly))
