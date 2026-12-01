@@ -1,0 +1,10 @@
+<Project>
+  <!-- Default Steam install location on Linux. Override by creating GamePath.props.user
+       containing <Project><PropertyGroup><GameDir>...</GameDir></PropertyGroup></Project> -->
+  <Import Project="$(MSBuildThisFileDirectory)GamePath.props.user" Condition="Exists('$(MSBuildThisFileDirectory)GamePath.props.user')" />
+  <PropertyGroup>
+    <GameDir Condition="'$(GameDir)' == ''">$(HOME)/.local/share/Steam/steamapps/common/Wildmender</GameDir>
+    <GameManaged>$(GameDir)/Wildmender_win64_Data/Managed</GameManaged>
+    <PluginsDir>$(GameDir)/BepInEx/plugins</PluginsDir>
+  </PropertyGroup>
+</Project>
