@@ -19,6 +19,7 @@ public class Plugin : BaseUnityPlugin
     internal static ConfigEntry<float> RenderHeartbeatSeconds = null!;
     internal static ConfigEntry<bool> CachePrefabsWhileLoading = null!;
     internal static ConfigEntry<bool> SkipEarlyBiomeBlend = null!;
+    internal static ConfigEntry<bool> BatchChunksPerFrame = null!;
     private Harmony _harmony = null!;
 
     private void Awake()
@@ -43,6 +44,8 @@ public class Plugin : BaseUnityPlugin
             "Load each entity prefab once per world load instead of once per entity.");
         SkipEarlyBiomeBlend = Config.Bind("Speedup", "SkipEarlyBiomeBlend", true,
             "Skip the first of two identical biome-blending passes during loading (host only); the terrain texturing pass still blends every cell.");
+        BatchChunksPerFrame = Config.Bind("Speedup", "BatchChunksPerFrame", true,
+            "In the soil/navmesh and terrain texturing phases, process as many chunks per frame as fit in WorkBudgetSeconds instead of one (host only).");
         _harmony = new Harmony(MyPluginInfo.PLUGIN_GUID);
         // Apply each patch class on its own so one failure (e.g. after a game update) doesn't stop the rest.
         foreach (var type in AccessTools.GetTypesFromAssembly(typeof(Plugin).Assembly))

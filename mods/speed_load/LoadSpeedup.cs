@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
 using System.Reflection.Emit;
@@ -156,6 +157,80 @@ internal static class LoadSpeedup
         {
             if (!Plugin.Enabled.Value || !Plugin.SkipEarlyBiomeBlend.Value || !Loading || !MultiplayerManager.IsHost) return true;
             return WorldController.Instance.loadingPhase >= WorldController.LoadingPhase.TexturingTerrain;
+        }
+    }
+
+    // ---- 6. Several chunks per frame ----------------------------------------------------------
+
+    /// <summary>
+    /// The loader yields at least one frame per chunk per step (a nested coroutine per chunk plus an
+    /// explicit "yield return null"), so the LoadingNavMesh and TexturingTerrain phases take ~800 frames.
+    /// Each frame also runs every loaded object's Update/LateUpdate/animation (~9-10 ms here), which
+    /// adds up to several seconds. The loader coroutine is wrapped in a driver that, in those phases,
+    /// runs nested coroutines inline and treats "wait one frame" as "carry on" until the frame's work
+    /// budget is used up. Real waits (WaitForSeconds, other coroutines, end of frame, async operations)
+    /// are always handed to Unity, and the other phases are passed through unchanged.
+    /// </summary>
+    [HarmonyPatch(typeof(WorldController), nameof(WorldController.Start))]
+    private static class BatchLoaderFrames
+    {
+        private static void Postfix(ref IEnumerator __result)
+        {
+            if (!Plugin.Enabled.Value || !Plugin.BatchChunksPerFrame.Value || __result == null) return;
+            __result = new FrameBatcher(__result);
+        }
+    }
+
+    private static bool BatchingPhase
+    {
+        get
+        {
+            if (!Loading || !MultiplayerManager.IsHost) return false;
+            var phase = WorldController.Instance.loadingPhase;
+            return phase == WorldController.LoadingPhase.LoadingNavMesh || phase == WorldController.LoadingPhase.TexturingTerrain;
+        }
+    }
+
+    private sealed class FrameBatcher : IEnumerator
+    {
+        private readonly Stack<IEnumerator> _stack = new();
+        private object _current;
+
+        public FrameBatcher(IEnumerator root) => _stack.Push(root);
+        public object Current => _current;
+        public void Reset() => throw new System.NotSupportedException();
+
+        public bool MoveNext()
+        {
+            float frameStart = Time.realtimeSinceStartup;
+            while (_stack.Count > 0)
+            {
+                var top = _stack.Peek();
+                if (!top.MoveNext())
+                {
+                    _stack.Pop();
+                    continue;
+                }
+                object yielded = top.Current;
+                bool batching = BatchingPhase;
+
+                // Nested coroutine: run it inline (Unity would start it as a sub-coroutine and resume
+                // us a frame after it ends). Custom yield instructions (WaitUntil etc.) are IEnumerators
+                // too, but they are real waits, so Unity keeps those.
+                if (batching && yielded is IEnumerator nested && yielded is not CustomYieldInstruction)
+                {
+                    _stack.Push(nested);
+                    continue;
+                }
+
+                // "Wait one frame": keep going while there's budget left this frame.
+                if (batching && yielded == null && Time.realtimeSinceStartup - frameStart < Plugin.WorkBudgetSeconds.Value)
+                    continue;
+
+                _current = yielded;
+                return true;
+            }
+            return false;
         }
     }
 
