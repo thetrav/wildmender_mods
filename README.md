@@ -35,6 +35,53 @@ Cutscenes are rendered in-engine (scripted camera shots plus a black fade overla
 With `CutsceneDiagnostics = true` in `com.thetrav.wildmender.fixcutscene.cfg`, the camera and fade state are logged during
 cutscenes. During a cutscene, F9 forces the fade off, F10 toggles post-processing and F11 toggles the upscaler.
 
+## speed_load
+
+Speeds up loading a world as host. On a test world (144 chunks, ~27k entities), loading went from **~48 s
+to ~26.6 s**, and to **~20.8 s** when the texture cache is valid. All settings are in the
+`[Speedup]` section of `BepInEx/config/com.thetrav.wildmender.speedload.cfg`, and each can be switched off
+on its own. `Enabled = false` turns every speed-up off, to measure the original game.
+
+| Setting | What it does |
+|---|---|
+| `FixedWaitSeconds` | Caps the three fixed 2 s waits at the end of loading |
+| `WorkBudgetSeconds` | Work per frame for the time-sliced loading steps (game: 15–25 ms) |
+| `UncapFrameRateWhileLoading` | Turns off vsync and the 30 fps loading cap while loading |
+| `SkipRenderingWhileLoading`, `RenderHeartbeatSeconds` | Only draws a loading-screen frame when the progress bar moves, plus a heartbeat |
+| `CachePrefabsWhileLoading` | Loads each entity prefab once per load instead of once per entity |
+| `SkipEarlyBiomeBlend` | Skips the first of two identical biome-blending passes |
+| `BatchChunksPerFrame` | Processes several chunks per frame in the soil/navmesh and texturing phases |
+| `BoostTreeBuildingWhileLoading`, `TreeConcurrency`, `TreeWorkSeconds` | Builds more procedural trees at once while loading |
+| `ParallelChunkParsing` | Reads and parses all chunk files on background threads |
+| `CacheTerrainTextures` | Reuses terrain textures computed in an earlier session (see below) |
+
+The values the game uses for play (frame cap, vsync, tree budget) are restored once loading finishes.
+
+**Texture cache.** The game recomputes every chunk's terrain textures on each load. With the cache on, the
+textures are written to `BepInEx/cache/SpeedLoad/<world>/` whenever the game saves. On the next load they
+are reused for every chunk whose save file hasn't changed since.
+- **Size:** about 1.8 MB per chunk, so ~250 MB per world.
+- **Location:** the game folder, not the save folder, so Steam Cloud doesn't sync it.
+- **Stale entries:** a chunk saved without the mod or on another PC is simply recomputed.
+- **Cost:** a load without a valid cache is ~1.4 s slower, from copying the textures into the cache.
+- **Resetting:** deleting the folder is always safe.
+
+**Profiler.** Set `ProfileLoading = true` under `[Profiling]` (needs a restart) to log a breakdown of each
+load to `BepInEx/LogOutput.log`. It shows the wall time, frames and per-frame engine stages for each phase,
+the CPU time of each loading step, and entity creation by prefab. It adds about a second to each load.
+
+**Multiplayer.** Most speed-ups patch the host's load-from-save path, so they don't change what guests
+receive. A guest's game receives the world from the host over the network through a separate path
+(`WorldController.WaitForClientLoading`). That path polls for chunks every 2 s and waits a fixed 4 s, and
+is not optimised yet. Only the general settings (frame cap, rendering, prefab cache, trees) also apply
+there. Guests don't need this mod, though it doesn't hurt.
+
+## skip_splash
+
+Skips the start-up logo sequence and the 5 s autosave notice, so the game goes straight to the main menu.
+Each can be switched back on in `com.thetrav.wildmender.skipsplash.cfg` (`SkipLogos`, `SkipAutosaveNotice`).
+A "Made with Unity" screen, if shown, is drawn by the engine before any mod loads, so a mod can't skip it.
+
 ## One-time setup
 
 1. **.NET SDK** (build only): `sudo dnf install dotnet-sdk-8.0`
@@ -65,11 +112,17 @@ Non-default game path: create `GamePath.props.user` at the repo root:
 ```
 dotnet tool install -g ilspycmd --version 8.2.0.7535   # newer versions need a newer SDK
 DOTNET_ROLL_FORWARD=Major ilspycmd -p -o decompiled ~/.local/share/Steam/steamapps/common/Wildmender/Wildmender_win64_Data/Managed/Assembly-CSharp.dll
+# Procedural trees and plants live in a separate assembly:
+DOTNET_ROLL_FORWARD=Major ilspycmd -p -o decompiled/ProceduralPlants ~/.local/share/Steam/steamapps/common/Wildmender/Wildmender_win64_Data/Managed/ProceduralPlants.dll
 ```
 
 `decompiled/` is git-ignored. Do not commit or redistribute game code.
 
 ## Notes
 
-- The game uses Photon for multiplayer. Changes to gameplay state probably need every player to run the mod (or host-only logic).
+- The game uses Photon for multiplayer. Changes to gameplay state need every player to run the mod (or host-only logic).
+  `buildable_springs` must be installed for everyone; `speed_load`, `skip_splash` and `fix_cutscene` are optional per player.
+- Game logs: `BepInEx/LogOutput.log` (mods) and, under Proton,
+  `~/.local/share/Steam/steamapps/compatdata/1599330/pfx/drive_c/users/steamuser/AppData/LocalLow/Muse Games/Wildmender/Player.log` (Unity).
+  Saves are in `worlds/` next to `Player.log`.
 - `Assembly-CSharp` is referenced publicized, so private members are accessible at compile time.
