@@ -57,6 +57,7 @@ internal static class ChunkPrefetch
             }
             else addresses.Add(new ChunkAddress(xStart, yStart));
 
+            TextureCache.BeginLoad(source);
             var save = source.save;
             int version = source.serializerVersion;
 
@@ -68,6 +69,7 @@ internal static class ChunkPrefetch
                 {
                     var chunk = new WorldChunk(a.x, a.y, size);
                     save.LoadUnit(chunk);
+                    if (chunk.Exists == true) TextureCache.TryLoad(a, chunk);
                     // Individual chunks keep the format they were last saved in. Formats V1-V4 decode
                     // through a shared static buffer, so those are left for the main thread.
                     if (chunk.Exists != true || ChunkVersion(chunk, version) < 5) return (chunk, false);

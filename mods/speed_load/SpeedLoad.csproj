@@ -10,5 +10,7 @@
   <ItemGroup>
     <!-- Procedural tree generation (ProceduralTree, ProceduralTreeLoadBalancer). -->
     <Reference Include="ProceduralPlants" HintPath="$(GameManaged)/ProceduralPlants.dll" Private="false" Publicize="true" />
+    <!-- Terrain texture array config (splat layer count). -->
+    <Reference Include="JBooth.MicroSplat.Core" HintPath="$(GameManaged)/JBooth.MicroSplat.Core.dll" Private="false" />
   </ItemGroup>
 </Project>
