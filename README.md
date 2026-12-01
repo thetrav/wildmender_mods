@@ -1,18 +1,39 @@
-# Wildmender Multi Tree
+# Wildmender Mods
 
-A BepInEx 5 / Harmony mod for Wildmender (Unity 2021.3.27f1, Mono, Windows build under Proton).
+BepInEx 5 / Harmony mods for Wildmender (Unity 2021.3.27f1, Mono, Windows build under Proton).
+Each mod is a separate plugin in its own folder under `mods/`:
 
-## Features
+| Folder | Plugin | What it does |
+|---|---|---|
+| `mods/buildable_springs` | `BuildableSprings` | Spring Seed item that plants a new spirit spring |
+| `mods/fix_cutscene` | `FixCutscene` | Cutscene diagnostics (the black intro turned out to be intentional) |
+| `mods/speed_load` | `SpeedLoad` | Faster world loading, plus a load-time profiler |
+| `mods/skip_splash` | `SkipSplash` | Go straight to the main menu: skips the start-up logos and autosave notice |
+
+### Adding a mod
+
+Create `mods/<name>/<Name>.csproj` with just the mod-specific properties (copy an existing one), and add
+it to the solution with `dotnet sln add`. The shared build settings, package and game references, and the deploy
+step come from `Directory.Build.props` and `Directory.Build.targets` at the repo root.
+
+## buildable_springs
 
 **Spring Seed.** Every player who joins a world after the first starts with a Spring Seed. Building it
 anywhere creates a restored spirit spring with the starting spring's upgrade tiers (water,
 5+ expansions, wellstones) and a pool of starting water. Every player must run the mod: the item
 is appended to the game's item list, and the network uses item IDs.
 
-Settings live in `BepInEx/config/com.thetrav.wildmender.multitree.cfg`: number of seeds, starting
+Settings live in `BepInEx/config/com.thetrav.wildmender.buildablesprings.cfg`: number of seeds, starting
 water, the spring prefab, and debug options (`GiveSeedToFirstPlayer`, `GiveSeedHotkey`).
 In a new world the tutorial circle freezes the game clock, so the starting water appears only once
 the circle is broken.
+The item's internal ID stays `MultiTree_SpringSeed` (from the old project name), because saves store it.
+
+## fix_cutscene
+
+Cutscenes are rendered in-engine (scripted camera shots plus a black fade overlay), not video.
+With `CutsceneDiagnostics = true` in `com.thetrav.wildmender.fixcutscene.cfg`, the camera and fade state are logged during
+cutscenes. During a cutscene, F9 forces the fade off, F10 toggles post-processing and F11 toggles the upscaler.
 
 ## One-time setup
 
@@ -28,10 +49,11 @@ the circle is broken.
 ## Build
 
 ```
-dotnet build -c Release   # from the repo root (WildmenderMultiTree.sln)
+dotnet build -c Release   # from the repo root: builds every mod (WildmenderMods.sln)
 ```
 
-If BepInEx is installed, the DLL is copied to `BepInEx/plugins/WildmenderMultiTree/` automatically.
+If BepInEx is installed, each mod's DLL is copied to `BepInEx/plugins/<AssemblyName>/` automatically.
+To build a single mod: `dotnet build mods/buildable_springs`.
 Non-default game path: create `GamePath.props.user` at the repo root:
 
 ```xml

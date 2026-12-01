@@ -2,7 +2,7 @@ using System.Linq;
 using HarmonyLib;
 using UnityEngine;
 
-namespace WildmenderMultiTree;
+namespace BuildableSprings;
 
 /// <summary>
 /// "Spring Seed": a clone of the game's Wellstone item that places a *root* spring.
@@ -14,6 +14,7 @@ namespace WildmenderMultiTree;
 /// </summary>
 internal static class SpringSeed
 {
+    // Kept from the old project name: saved worlds store item and entity names, so changing it would break existing seeds and springs.
     public const string KindName = "MultiTree_SpringSeed";
     private const string TemplateKindName = "Wellstone";
 

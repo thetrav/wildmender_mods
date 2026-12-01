@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>BuildableSprings</AssemblyName>
+    <RootNamespace>BuildableSprings</RootNamespace>
+    <Product>Buildable Springs</Product>
+    <Version>0.1.0</Version>
+    <BepInExPluginGuid>com.thetrav.wildmender.buildablesprings</BepInExPluginGuid>
+  </PropertyGroup>
+</Project>

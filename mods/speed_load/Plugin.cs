@@ -1,0 +1,64 @@
+using BepInEx;
+using BepInEx.Configuration;
+using BepInEx.Logging;
+using System.Linq;
+using HarmonyLib;
+
+namespace SpeedLoad;
+
+[BepInPlugin(MyPluginInfo.PLUGIN_GUID, MyPluginInfo.PLUGIN_NAME, MyPluginInfo.PLUGIN_VERSION)]
+public class Plugin : BaseUnityPlugin
+{
+    internal static ManualLogSource Log = null!;
+    internal static ConfigEntry<bool> ProfileLoading = null!;
+    internal static ConfigEntry<bool> Enabled = null!;
+    internal static ConfigEntry<float> FixedWaitSeconds = null!;
+    internal static ConfigEntry<float> WorkBudgetSeconds = null!;
+    internal static ConfigEntry<bool> UncapFrameRateWhileLoading = null!;
+    internal static ConfigEntry<bool> SkipRenderingWhileLoading = null!;
+    internal static ConfigEntry<float> RenderHeartbeatSeconds = null!;
+    internal static ConfigEntry<bool> CachePrefabsWhileLoading = null!;
+    internal static ConfigEntry<bool> SkipEarlyBiomeBlend = null!;
+    private Harmony _harmony = null!;
+
+    private void Awake()
+    {
+        Log = Logger;
+        ProfileLoading = Config.Bind("Profiling", "ProfileLoading", true,
+            "Log a timing breakdown of each world load (phases, frames, and CPU time per loading step). Needs a restart to change.");
+        Enabled = Config.Bind("Speedup", "Enabled", true,
+            "Master switch for the loading speed-ups (set false to measure the game's original loading).");
+        FixedWaitSeconds = Config.Bind("Speedup", "FixedWaitSeconds", 0.25f,
+            "Caps the game's fixed waits during loading (originally 2 s each, three of them).");
+        WorkBudgetSeconds = Config.Bind("Speedup", "WorkBudgetSeconds", 0.1f,
+            "Seconds of loading work per frame before the loading screen is redrawn (game default 0.015-0.025). Higher = faster loads, choppier loading screen.");
+        UncapFrameRateWhileLoading = Config.Bind("Speedup", "UncapFrameRateWhileLoading", true,
+            "Turn off vsync and the frame-rate cap during loading, so each frame the loader yields costs as little as possible. Your setting is restored afterwards.");
+        if (ProfileLoading.Value) FrameProfiler.Install();
+        SkipRenderingWhileLoading = Config.Bind("Speedup", "SkipRenderingWhileLoading", true,
+            "While loading, only draw a frame when the progress bar moves (plus a heartbeat). The loading screen is static, so drawing every frame is wasted time.");
+        RenderHeartbeatSeconds = Config.Bind("Speedup", "RenderHeartbeatSeconds", 1f,
+            "While skipping rendering, still draw one frame at least this often (seconds).");
+        CachePrefabsWhileLoading = Config.Bind("Speedup", "CachePrefabsWhileLoading", true,
+            "Load each entity prefab once per world load instead of once per entity.");
+        SkipEarlyBiomeBlend = Config.Bind("Speedup", "SkipEarlyBiomeBlend", true,
+            "Skip the first of two identical biome-blending passes during loading (host only); the terrain texturing pass still blends every cell.");
+        _harmony = new Harmony(MyPluginInfo.PLUGIN_GUID);
+        // Apply each patch class on its own so one failure (e.g. after a game update) doesn't stop the rest.
+        foreach (var type in AccessTools.GetTypesFromAssembly(typeof(Plugin).Assembly))
+        {
+            if (!type.GetCustomAttributes(typeof(HarmonyPatch), false).Any()) continue;
+            try { _harmony.CreateClassProcessor(type).Patch(); }
+            catch (System.Exception e) { Log.LogError($"Patch {type.Name} failed, that speed-up is disabled: {e.GetBaseException().Message}"); }
+        }
+        Log.LogInfo($"{MyPluginInfo.PLUGIN_NAME} {MyPluginInfo.PLUGIN_VERSION} loaded ({_harmony.GetPatchedMethods().Count()} methods patched)");
+    }
+
+    private void Update()
+    {
+        LoadProfiler.Update();
+        LoadSpeedup.Update();
+    }
+
+    private void OnDestroy() => _harmony?.UnpatchSelf();
+}

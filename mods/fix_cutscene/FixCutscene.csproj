@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>FixCutscene</AssemblyName>
+    <RootNamespace>FixCutscene</RootNamespace>
+    <Product>Fix Cutscene</Product>
+    <Version>0.1.0</Version>
+    <BepInExPluginGuid>com.thetrav.wildmender.fixcutscene</BepInExPluginGuid>
+  </PropertyGroup>
+</Project>

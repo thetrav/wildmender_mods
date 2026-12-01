@@ -1,0 +1,7 @@
+<Project>
+  <!-- Copy each built mod into the game's BepInEx/plugins/<AssemblyName> folder when BepInEx is installed. -->
+  <Target Name="DeployToGame" AfterTargets="Build" Condition="Exists('$(GameDir)/BepInEx')">
+    <MakeDir Directories="$(PluginsDir)/$(AssemblyName)" />
+    <Copy SourceFiles="$(TargetPath);$(TargetDir)$(AssemblyName).pdb" DestinationFolder="$(PluginsDir)/$(AssemblyName)" SkipUnchangedFiles="true" />
+  </Target>
+</Project>
