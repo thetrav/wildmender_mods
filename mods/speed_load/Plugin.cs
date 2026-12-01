@@ -21,6 +21,7 @@ public class Plugin : BaseUnityPlugin
     internal static ConfigEntry<bool> SkipEarlyBiomeBlend = null!;
     internal static ConfigEntry<bool> BatchChunksPerFrame = null!;
     internal static ConfigEntry<bool> BoostTreeBuildingWhileLoading = null!;
+    internal static ConfigEntry<bool> ParallelChunkParsing = null!;
     internal static ConfigEntry<int> TreeConcurrency = null!;
     internal static ConfigEntry<float> TreeWorkSeconds = null!;
     private Harmony _harmony = null!;
@@ -55,6 +56,8 @@ public class Plugin : BaseUnityPlugin
             "Trees built at once while loading (game default 2).");
         TreeWorkSeconds = Config.Bind("Speedup", "TreeWorkSeconds", 0.1f,
             "Total seconds of tree-building work per frame while loading (game uses 0.01-0.03).");
+        ParallelChunkParsing = Config.Bind("Speedup", "ParallelChunkParsing", true,
+            "Read and parse all chunk files in parallel on background threads at the start of loading (host only).");
         _harmony = new Harmony(MyPluginInfo.PLUGIN_GUID);
         // Apply each patch class on its own so one failure (e.g. after a game update) doesn't stop the rest.
         foreach (var type in AccessTools.GetTypesFromAssembly(typeof(Plugin).Assembly))
@@ -70,6 +73,7 @@ public class Plugin : BaseUnityPlugin
     {
         LoadProfiler.Update();
         LoadSpeedup.Update();
+        ChunkPrefetch.Update();
     }
 
     private void OnDestroy() => _harmony?.UnpatchSelf();
