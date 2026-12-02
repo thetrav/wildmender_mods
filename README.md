@@ -7,8 +7,9 @@ Each mod is a separate plugin in its own folder under `mods/`:
 |---|---|---|
 | `mods/buildable_springs` | `BuildableSprings` | Spring Seed item that plants a new spirit spring |
 | `mods/buildable_teleporters` | `BuildableTeleporters` | Gate Seed item that builds a restored travel gate |
+| `mods/buildable_houses` | `BuildableHouses` | House Seed item that builds an intact house, with a resident ghost |
 | `mods/fix_cutscene` | `FixCutscene` | Cutscene diagnostics (the black intro turned out to be intentional) |
-| `mods/speed_load` | `SpeedLoad` | Faster world loading, plus a load-time profiler |
+| `mods/speed_load` | `SpeedLoad` | Faster world loading |
 | `mods/no_social` | `NoSocial` | Removes social media links, Discord buttons and Discord Rich Presence |
 | `mods/skip_splash` | `SkipSplash` | Go straight to the main menu: skips the start-up logos and autosave notice |
 
@@ -48,6 +49,24 @@ the same as repairing a broken gate; the cost can be changed under `[GlebAltar]`
 matched by position over the network). The item is always registered after the Spring Seed, whatever order
 the mods load in. Debug options: `GiveGateToFirstPlayer`, `GiveGateHotkey`.
 
+Gates stay upright and can only be placed on roughly flat ground: the ground under 80% of the gate's
+footprint must vary by no more than 0.75 m (`[Placement]` settings).
+
+## buildable_houses
+
+**House Seed.** Builds an intact two-storey desert house. The model (`Ruins/home`) is in the game but never
+placed by the world generator, and it has no entity component, so the mod copies it at start-up into a hidden
+template with a `StaticWorldEntityBehaviour` added and serves it from the virtual path `BuildableHouses/Home`.
+Every player needs the mod to load these houses.
+
+- **Placement:** upright, on ground that varies by no more than 2 m under 80% of the footprint. When the house
+  is built, the host moves sand so the ground meets the floor (within 0.1 m) and blends it out over 2 m.
+  Sand can't be dug below bedrock. All under `[Placement]`.
+- **Residents:** when a house is first built, a ghost (picked from `GhostPrefabs`) moves in 5 m in front of it.
+  Residents have no memory to give and never fade away or leave at dusk. Like all ghosts, they only appear at night.
+- Houses and residents are marked in their saved entity state (`BuildableHouses.PlayerHouse`, `BuildableHouses.Resident`).
+- There is no way to get a House Seed in normal play yet; `GiveHouseHotkey` gives one for testing.
+
 ## fix_cutscene
 
 Cutscenes are rendered in-engine (scripted camera shots plus a black fade overlay), not video.
@@ -84,10 +103,6 @@ are reused for every chunk whose save file hasn't changed since.
 - **Stale entries:** a chunk saved without the mod or on another PC is simply recomputed.
 - **Cost:** a load without a valid cache is ~1.4 s slower, from copying the textures into the cache.
 - **Resetting:** deleting the folder is always safe.
-
-**Profiler.** Set `ProfileLoading = true` under `[Profiling]` (needs a restart) to log a breakdown of each
-load to `BepInEx/LogOutput.log`. It shows the wall time, frames and per-frame engine stages for each phase,
-the CPU time of each loading step, and entity creation by prefab. It adds about a second to each load.
 
 **Multiplayer.** Most speed-ups patch the host's load-from-save path, so they don't change what guests
 receive. A guest's game receives the world from the host over the network through a separate path
@@ -151,7 +166,7 @@ DOTNET_ROLL_FORWARD=Major ilspycmd -p -o decompiled/ProceduralPlants ~/.local/sh
 ## Notes
 
 - The game uses Photon for multiplayer. Changes to gameplay state need every player to run the mod (or host-only logic).
-  `buildable_springs` and `buildable_teleporters` must be installed for everyone; `speed_load`, `skip_splash`, `no_social` and `fix_cutscene` are optional per player.
+  `buildable_springs`, `buildable_teleporters` and `buildable_houses` must be installed for everyone; `speed_load`, `skip_splash`, `no_social` and `fix_cutscene` are optional per player.
 - Game logs: `BepInEx/LogOutput.log` (mods) and, under Proton,
   `~/.local/share/Steam/steamapps/compatdata/1599330/pfx/drive_c/users/steamuser/AppData/LocalLow/Muse Games/Wildmender/Player.log` (Unity).
   Saves are in `worlds/` next to `Player.log`.

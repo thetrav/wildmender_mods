@@ -17,6 +17,9 @@ public class Plugin : BaseUnityPlugin
     internal static ConfigEntry<string> GlebIngredients = null!;
     internal static ConfigEntry<bool> GiveGateToFirstPlayer = null!;
     internal static ConfigEntry<KeyboardShortcut> GiveGateHotkey = null!;
+    internal static ConfigEntry<bool> RequireFlatGround = null!;
+    internal static ConfigEntry<float> MaxHeightDifference = null!;
+    internal static ConfigEntry<float> FootprintScale = null!;
     private Harmony _harmony = null!;
 
     private void Awake()
@@ -32,6 +35,12 @@ public class Plugin : BaseUnityPlugin
             "Essence cost of the Gate Seed recipe. -1 = the same as repairing a broken gate.");
         GlebIngredients = Config.Bind("GlebAltar", "Ingredients", "auto",
             "Item cost: 'auto' = the same items as repairing a broken gate, empty = none, or 'ItemName:count, ItemName:count'.");
+        RequireFlatGround = Config.Bind("Placement", "RequireFlatGround", true,
+            "Only allow a gate where the ground under it is roughly flat.");
+        MaxHeightDifference = Config.Bind("Placement", "MaxHeightDifference", 0.75f,
+            "Largest difference in ground height (metres) allowed under the gate.");
+        FootprintScale = Config.Bind("Placement", "FootprintScale", 0.8f,
+            "Fraction of the gate's width and depth that must be on flat ground (1 = the whole footprint).");
         GiveGateToFirstPlayer = Config.Bind("Debug", "GiveGateToFirstPlayer", false,
             "Also give Gate Seeds to the first character (the host) when a new world starts. Useful for solo testing.");
         GiveGateHotkey = Config.Bind("Debug", "GiveGateHotkey", KeyboardShortcut.Empty,

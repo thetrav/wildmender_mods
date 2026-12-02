@@ -59,6 +59,7 @@ internal static class GateSeed
             seed.oldNames = new string[0];
             seed.stackLimit = Mathf.Max(seed.stackLimit, 1);
             seed.influenceRange = 0f;
+            seed.matchSlope = false; // stay upright instead of tilting with the slope
             seed.placedPrefab = prefab;
             if (gate.MapIcon != null && gate.MapIcon.MapIcon != null) seed.inventoryIcon = gate.MapIcon.MapIcon;
             // The place interaction was built for the template's prefab (placement preview): rebuild it.
@@ -180,6 +181,34 @@ internal static class GateSeed
                 __instance.AcquireItem(item);
             }
             Plugin.Log.LogInfo($"Gave {Plugin.GatesPerJoiningPlayer.Value} Gate Seed(s) to new player {__instance.name}");
+        }
+    }
+
+    private static bool _lastNotFlat;
+
+    /// <summary>Gates need flat ground under their footprint.</summary>
+    [HarmonyPatch(typeof(Placeable.PlaceObject), nameof(Placeable.PlaceObject.IsTargetValid))]
+    private static class CheckFlatGround
+    {
+        private static void Postfix(Placeable.PlaceObject __instance, Vector3 position, ref bool __result)
+        {
+            if (__instance.Kind == null || __instance.Kind.name != KindName) return;
+            _lastNotFlat = false;
+            if (!__result || !Plugin.RequireFlatGround.Value) return;
+            bool flat = FlatGround.IsFlat(position, FlatGround.Footprint(Plugin.GatePrefab.Value), Plugin.FootprintScale.Value,
+                Plugin.MaxHeightDifference.Value, __instance.ValidPlacementMask.value);
+            _lastNotFlat = !flat;
+            __result = flat;
+        }
+    }
+
+    [HarmonyPatch(typeof(TargetedInteraction), nameof(TargetedInteraction.GetValidityHint))]
+    private static class FlatGroundHint
+    {
+        private static void Postfix(TargetedInteraction __instance, ref string __result)
+        {
+            if (_lastNotFlat && __instance is Placeable.PlaceObject p && p.Kind != null && p.Kind.name == KindName)
+                __result = "Needs flatter ground";
         }
     }
 }
