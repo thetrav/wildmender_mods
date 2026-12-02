@@ -172,3 +172,13 @@ DOTNET_ROLL_FORWARD=Major ilspycmd -p -o decompiled/ProceduralPlants ~/.local/sh
   `~/.local/share/Steam/steamapps/compatdata/1599330/pfx/drive_c/users/steamuser/AppData/LocalLow/Muse Games/Wildmender/Player.log` (Unity).
   Saves are in `worlds/` next to `Player.log`.
 - `Assembly-CSharp` is referenced publicized, so private members are accessible at compile time.
+
+## Releasing a mod
+
+`scripts/package.sh <mod folder>` (e.g. `scripts/package.sh speed_load`) builds the mod in Release and writes
+`dist/<AssemblyName>-<Version>.zip`, laid out to unzip into the game folder. Bump `<Version>` in the mod's
+csproj first. Nexus Mods page text lives in the mod's `NEXUS.md`.
+
+## License
+
+MIT, see [LICENSE](LICENSE). This covers the mods' own code only; Wildmender and its assets belong to Muse Games.

@@ -5,3 +5,4 @@ obj/
 *.user
 decompiled/
 GamePath.props.user
+dist/

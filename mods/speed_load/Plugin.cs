@@ -56,7 +56,7 @@ public class Plugin : BaseUnityPlugin
         ParallelChunkParsing = Config.Bind("Speedup", "ParallelChunkParsing", true,
             "Read and parse all chunk files in parallel on background threads at the start of loading (host only).");
         CacheTerrainTextures = Config.Bind("Speedup", "CacheTerrainTextures", true,
-            "Keep the computed terrain textures in BepInEx/cache/SpeedLoad/<world> when the game saves, and reuse them on the next load for chunks whose save file hasn't changed (needs ParallelChunkParsing). About 1.3 MB per chunk.");
+            "Keep the computed terrain textures in BepInEx/cache/SpeedLoad/<world> when the game saves, and reuse them on the next load for chunks whose save file hasn't changed (needs ParallelChunkParsing). About 1.8 MB per chunk (~250 MB per world).");
         _harmony = new Harmony(MyPluginInfo.PLUGIN_GUID);
         // Apply each patch class on its own so one failure (e.g. after a game update) doesn't stop the rest.
         foreach (var type in AccessTools.GetTypesFromAssembly(typeof(Plugin).Assembly))
