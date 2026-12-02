@@ -6,6 +6,7 @@ Each mod is a separate plugin in its own folder under `mods/`:
 | Folder | Plugin | What it does |
 |---|---|---|
 | `mods/buildable_springs` | `BuildableSprings` | Spring Seed item that plants a new spirit spring |
+| `mods/buildable_teleporters` | `BuildableTeleporters` | Gate Seed item that builds a restored travel gate |
 | `mods/fix_cutscene` | `FixCutscene` | Cutscene diagnostics (the black intro turned out to be intentional) |
 | `mods/speed_load` | `SpeedLoad` | Faster world loading, plus a load-time profiler |
 | `mods/skip_splash` | `SkipSplash` | Go straight to the main menu: skips the start-up logos and autosave notice |
@@ -28,6 +29,23 @@ water, the spring prefab, and debug options (`GiveSeedToFirstPlayer`, `GiveSeedH
 In a new world the tutorial circle freezes the game clock, so the starting water appears only once
 the circle is broken.
 The item's internal ID stays `MultiTree_SpringSeed` (from the old project name), because saves store it.
+
+Once Naia's altar (the tiger god) is restored, it offers a recipe that crafts a Spring Seed. By default it
+costs the same as restoring a broken spirit spring; the cost can be changed under `[NaiaAltar]`.
+
+## buildable_teleporters
+
+**Gate Seed.** Every player who joins a world after the first starts with a Gate Seed (the first player's
+starting spring already has a gate). Building it creates a restored travel gate (`Structures/SigilGate`)
+that joins the network of gates, named after the player who built it ("Alice's Gate", "Alice's Second Gate").
+Player gates are marked in their saved entity state, so they never self-destruct the way world gates do when
+they overlap map geometry. Like world gates, they can't be moved once built.
+
+Once Gleb's altar (the bee god) is restored, it offers a recipe that crafts a Gate Seed. By default it costs
+the same as repairing a broken gate; the cost can be changed under `[GlebAltar]` in
+`com.thetrav.wildmender.buildableteleporters.cfg`. Every player must run the mod (items and altar recipes are
+matched by position over the network). The item is always registered after the Spring Seed, whatever order
+the mods load in. Debug options: `GiveGateToFirstPlayer`, `GiveGateHotkey`.
 
 ## fix_cutscene
 
@@ -121,7 +139,7 @@ DOTNET_ROLL_FORWARD=Major ilspycmd -p -o decompiled/ProceduralPlants ~/.local/sh
 ## Notes
 
 - The game uses Photon for multiplayer. Changes to gameplay state need every player to run the mod (or host-only logic).
-  `buildable_springs` must be installed for everyone; `speed_load`, `skip_splash` and `fix_cutscene` are optional per player.
+  `buildable_springs` and `buildable_teleporters` must be installed for everyone; `speed_load`, `skip_splash` and `fix_cutscene` are optional per player.
 - Game logs: `BepInEx/LogOutput.log` (mods) and, under Proton,
   `~/.local/share/Steam/steamapps/compatdata/1599330/pfx/drive_c/users/steamuser/AppData/LocalLow/Muse Games/Wildmender/Player.log` (Unity).
   Saves are in `worlds/` next to `Player.log`.

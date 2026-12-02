@@ -16,6 +16,9 @@ public class Plugin : BaseUnityPlugin
     internal static ConfigEntry<float> StartingWaterRadius = null!;
     internal static ConfigEntry<bool> UseStartingSpringTiers = null!;
     internal static ConfigEntry<KeyboardShortcut> GiveSeedHotkey = null!;
+    internal static ConfigEntry<bool> NaiaOffersSeed = null!;
+    internal static ConfigEntry<int> NaiaEssenceCost = null!;
+    internal static ConfigEntry<string> NaiaIngredients = null!;
     private Harmony _harmony = null!;
 
     private void Awake()
@@ -31,6 +34,12 @@ public class Plugin : BaseUnityPlugin
             "Radius in metres around the spring outlet over which the starting water is poured. Keep it small: water spread thinly soaks into the soil.");
         UseStartingSpringTiers = Config.Bind("SpringSeed", "UseStartingSpringTiers", true,
             "Give seed springs the starting spring's upgrade tiers (water, bursts, wellstones, expansions) instead of a world spring's.");
+        NaiaOffersSeed = Config.Bind("NaiaAltar", "OffersSpringSeed", true,
+            "Once Naia's altar is restored, it offers a recipe that crafts a Spring Seed. Every player needs the same setting.");
+        NaiaEssenceCost = Config.Bind("NaiaAltar", "EssenceCost", -1,
+            "Essence cost of the Spring Seed recipe. -1 = the same as restoring a broken spirit spring.");
+        NaiaIngredients = Config.Bind("NaiaAltar", "Ingredients", "auto",
+            "Item cost: 'auto' = the same items as restoring a broken spirit spring, empty = none, or 'ItemName:count, ItemName:count'.");
         GiveSeedToFirstPlayer = Config.Bind("Debug", "GiveSeedToFirstPlayer", false,
             "Also give seeds to the first character (the host) when a new world starts. Useful for solo testing.");
         GiveSeedHotkey = Config.Bind("Debug", "GiveSeedHotkey", KeyboardShortcut.Empty,
