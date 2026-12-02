@@ -8,6 +8,7 @@ Each mod is a separate plugin in its own folder under `mods/`:
 | `mods/buildable_springs` | `BuildableSprings` | Spring Seed item that plants a new spirit spring |
 | `mods/buildable_teleporters` | `BuildableTeleporters` | Gate Seed item that builds a restored travel gate |
 | `mods/buildable_houses` | `BuildableHouses` | House Seed item that builds an intact house, with a resident ghost |
+| `mods/restore_villages` | `RestoreVillages` | Planned: restore ruined villages and bring them to life (see its PLAN.md) |
 | `mods/fix_cutscene` | `FixCutscene` | Cutscene diagnostics (the black intro turned out to be intentional) |
 | `mods/speed_load` | `SpeedLoad` | Faster world loading |
 | `mods/no_social` | `NoSocial` | Removes social media links, Discord buttons and Discord Rich Presence |
