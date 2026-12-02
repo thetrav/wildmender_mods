@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>NoSocial</AssemblyName>
+    <RootNamespace>NoSocial</RootNamespace>
+    <Product>No Social</Product>
+    <Version>0.1.0</Version>
+    <BepInExPluginGuid>com.thetrav.wildmender.nosocial</BepInExPluginGuid>
+  </PropertyGroup>
+</Project>

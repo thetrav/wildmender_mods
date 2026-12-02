@@ -9,6 +9,7 @@ Each mod is a separate plugin in its own folder under `mods/`:
 | `mods/buildable_teleporters` | `BuildableTeleporters` | Gate Seed item that builds a restored travel gate |
 | `mods/fix_cutscene` | `FixCutscene` | Cutscene diagnostics (the black intro turned out to be intentional) |
 | `mods/speed_load` | `SpeedLoad` | Faster world loading, plus a load-time profiler |
+| `mods/no_social` | `NoSocial` | Removes social media links, Discord buttons and Discord Rich Presence |
 | `mods/skip_splash` | `SkipSplash` | Go straight to the main menu: skips the start-up logos and autosave notice |
 
 ### Adding a mod
@@ -100,6 +101,17 @@ Skips the start-up logo sequence and the 5 s autosave notice, so the game goes s
 Each can be switched back on in `com.thetrav.wildmender.skipsplash.cfg` (`SkipLogos`, `SkipAutosaveNotice`).
 A "Made with Unity" screen, if shown, is drawn by the engine before any mod loads, so a mod can't skip it.
 
+## no_social
+
+Removes the game's links to platforms outside the game. It hides:
+- the social media icons and the "Join Discord" button on the title screen
+- any other button that opens a web page (each one hidden is logged with its URL)
+- the "Join Discord" button in the quit dialog
+- the Help buttons (title screen and pause menu), which open the FAQ website
+
+It also stops the game connecting to Discord for Rich Presence. Each part can be switched back on in
+`com.thetrav.wildmender.nosocial.cfg`. Bug reports and the multiplayer servers are left alone.
+
 ## One-time setup
 
 1. **.NET SDK** (build only): `sudo dnf install dotnet-sdk-8.0`
@@ -139,7 +151,7 @@ DOTNET_ROLL_FORWARD=Major ilspycmd -p -o decompiled/ProceduralPlants ~/.local/sh
 ## Notes
 
 - The game uses Photon for multiplayer. Changes to gameplay state need every player to run the mod (or host-only logic).
-  `buildable_springs` and `buildable_teleporters` must be installed for everyone; `speed_load`, `skip_splash` and `fix_cutscene` are optional per player.
+  `buildable_springs` and `buildable_teleporters` must be installed for everyone; `speed_load`, `skip_splash`, `no_social` and `fix_cutscene` are optional per player.
 - Game logs: `BepInEx/LogOutput.log` (mods) and, under Proton,
   `~/.local/share/Steam/steamapps/compatdata/1599330/pfx/drive_c/users/steamuser/AppData/LocalLow/Muse Games/Wildmender/Player.log` (Unity).
   Saves are in `worlds/` next to `Player.log`.
