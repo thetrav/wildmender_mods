@@ -10,7 +10,6 @@ namespace SpeedLoad;
 public class Plugin : BaseUnityPlugin
 {
     internal static ManualLogSource Log = null!;
-    internal static ConfigEntry<bool> ProfileLoading = null!;
     internal static ConfigEntry<bool> Enabled = null!;
     internal static ConfigEntry<float> FixedWaitSeconds = null!;
     internal static ConfigEntry<float> WorkBudgetSeconds = null!;
@@ -30,8 +29,6 @@ public class Plugin : BaseUnityPlugin
     private void Awake()
     {
         Log = Logger;
-        ProfileLoading = Config.Bind("Profiling", "ProfileLoading", false,
-            "Log a timing breakdown of each world load (phases, frames, and CPU time per loading step). Needs a restart to change.");
         Enabled = Config.Bind("Speedup", "Enabled", true,
             "Master switch for the loading speed-ups (set false to measure the game's original loading).");
         FixedWaitSeconds = Config.Bind("Speedup", "FixedWaitSeconds", 0.25f,
@@ -40,7 +37,6 @@ public class Plugin : BaseUnityPlugin
             "Seconds of loading work per frame before the loading screen is redrawn (game default 0.015-0.025). Higher = faster loads, choppier loading screen.");
         UncapFrameRateWhileLoading = Config.Bind("Speedup", "UncapFrameRateWhileLoading", true,
             "Turn off vsync and the frame-rate cap during loading, so each frame the loader yields costs as little as possible. Your setting is restored afterwards.");
-        if (ProfileLoading.Value) FrameProfiler.Install();
         SkipRenderingWhileLoading = Config.Bind("Speedup", "SkipRenderingWhileLoading", true,
             "While loading, only draw a frame when the progress bar moves (plus a heartbeat). The loading screen is static, so drawing every frame is wasted time.");
         RenderHeartbeatSeconds = Config.Bind("Speedup", "RenderHeartbeatSeconds", 1f,
@@ -74,7 +70,6 @@ public class Plugin : BaseUnityPlugin
 
     private void Update()
     {
-        LoadProfiler.Update();
         LoadSpeedup.Update();
         ChunkPrefetch.Update();
         TextureCache.Update();
